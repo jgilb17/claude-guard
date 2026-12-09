@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process'
-const G = process.env.HOME + '/projects/claude-guard/guard.mjs'
+import { fileURLToPath } from 'node:url'
+const G = fileURLToPath(new URL('../guard.mjs', import.meta.url))
 const cases = [
   ['git push -u origin claude/x', 'auto', 0],
   ['git push -u origin claude/x 2>&1', 'auto', 0],
@@ -48,4 +49,5 @@ for (const [command, mode, exp] of cases) {
   if (!ok) fails++
   console.log((ok ? 'PASS ' : 'FAIL ') + 'exit=' + r + ' want=' + exp + ' [' + mode + ']  ' + command)
 }
-console.log(fails ? '\n' + fails + ' FAILED. Roll back with: cp ~/guard-backups/guard.mjs.pre-bashfix ~/projects/claude-guard/guard.mjs' : '\nBASH ALL PASS')
+console.log(fails ? '\n' + fails + ' FAILED' : '\nBASH ALL PASS')
+if (fails) process.exit(1)
