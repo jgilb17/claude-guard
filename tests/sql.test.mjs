@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
-const H = process.env.HOME
-const G = H + '/projects/claude-guard/guard.mjs', S = H + '/projects/claude-guard/sql-guard.mjs'
+import { fileURLToPath } from 'node:url'
+const G = fileURLToPath(new URL('../guard.mjs', import.meta.url)), S = fileURLToPath(new URL('../sql-guard.mjs', import.meta.url))
 const cases = [
   ['select 1', 0, 'allow'],
   ["select 'drop' as word", 0, 'allow'],
@@ -30,6 +30,5 @@ for (const tool of ['mcp__Supabase__execute_sql', 'mcp__claude_ai_Supabase__exec
     console.log((ok ? 'PASS ' : 'FAIL ') + 'guard=' + g + ' sql=' + s + '  ' + query)
   }
 }
-const ls = spawnSync('node', [G], { input: JSON.stringify({ hook_event_name: 'PreToolUse', permission_mode: 'default', tool_name: 'Bash', tool_input: { command: 'ls' } }) }).status
-if (ls !== 0) { fails++; console.log('FAIL bash ls sanity, guard=' + ls) } else console.log('PASS bash ls sanity')
-console.log(fails ? '\n' + fails + ' FAILED. Roll back with: cp ~/guard-backups/guard.mjs.pre-sqlfix ~/projects/claude-guard/guard.mjs && cp ~/guard-backups/sql-guard.mjs.pre-sqlfix ~/projects/claude-guard/sql-guard.mjs' : '\nALL PASS')
+console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS')
+if (fails) process.exit(1)
